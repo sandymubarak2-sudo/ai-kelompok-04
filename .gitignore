@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+models/*.joblib
+# Foto asli JANGAN di-commit (privasi). Hanya simpan hasil crop area digit.
+data_tulisan_tangan/foto_asli/

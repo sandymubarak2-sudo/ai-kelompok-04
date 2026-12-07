@@ -1,0 +1,5 @@
+Model,Accuracy (mean),Accuracy (std),Macro F1 (mean),Macro F1 (std)
+Baseline,0.1009,0.0002,0.0183,0.0
+LogReg,0.968,0.0074,0.9679,0.0073
+MLP,0.9736,0.0078,0.9736,0.0077
+RandomForest,0.9763,0.0097,0.9762,0.0097

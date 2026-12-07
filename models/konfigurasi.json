@@ -1,0 +1,7 @@
+{
+  "ambang": 0.85,
+  "target_akurasi_otomatis": 0.995,
+  "coverage_validasi": 0.9359777313848295,
+  "akurasi_otomatis_validasi": 0.9962825278810409,
+  "praproses": "v2"
+}

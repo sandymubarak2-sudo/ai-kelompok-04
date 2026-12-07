@@ -1,0 +1,8 @@
+{
+  "konfigurasi_terpilih": "MLP tuning (GridSearchCV)",
+  "parameter_terbaik": {
+    "alpha": "0.001",
+    "hidden_layer_sizes": "(64,)",
+    "learning_rate_init": "0.001"
+  }
+}

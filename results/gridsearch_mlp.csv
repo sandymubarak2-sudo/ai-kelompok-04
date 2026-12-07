@@ -1,0 +1,33 @@
+params,mean_test_score,std_test_score,rank_test_score
+"{'mlpclassifier__alpha': 0.001, 'mlpclassifier__hidden_layer_sizes': (64,), 'mlpclassifier__learning_rate_init': 0.001}",0.9805551502455547,0.011641302534213792,1
+"{'mlpclassifier__alpha': 0.1, 'mlpclassifier__hidden_layer_sizes': (128,), 'mlpclassifier__learning_rate_init': 0.005}",0.980501722083447,0.00646994748068741,2
+"{'mlpclassifier__alpha': 0.0001, 'mlpclassifier__hidden_layer_sizes': (64,), 'mlpclassifier__learning_rate_init': 0.001}",0.9798252588628287,0.013030214262351375,3
+"{'mlpclassifier__alpha': 0.1, 'mlpclassifier__hidden_layer_sizes': (64,), 'mlpclassifier__learning_rate_init': 0.005}",0.9798150052914669,0.005936820320211254,4
+"{'mlpclassifier__alpha': 0.01, 'mlpclassifier__hidden_layer_sizes': (64,), 'mlpclassifier__learning_rate_init': 0.001}",0.978445743446585,0.012849558075902594,5
+"{'mlpclassifier__alpha': 0.1, 'mlpclassifier__hidden_layer_sizes': (64,), 'mlpclassifier__learning_rate_init': 0.001}",0.9784278952952394,0.011907859917723172,6
+"{'mlpclassifier__alpha': 0.001, 'mlpclassifier__hidden_layer_sizes': (64,), 'mlpclassifier__learning_rate_init': 0.005}",0.977769268126646,0.008820365314271687,7
+"{'mlpclassifier__alpha': 0.0001, 'mlpclassifier__hidden_layer_sizes': (64,), 'mlpclassifier__learning_rate_init': 0.005}",0.977769268126646,0.008820365314271687,7
+"{'mlpclassifier__alpha': 0.01, 'mlpclassifier__hidden_layer_sizes': (64,), 'mlpclassifier__learning_rate_init': 0.005}",0.977769268126646,0.008820365314271687,7
+"{'mlpclassifier__alpha': 0.1, 'mlpclassifier__hidden_layer_sizes': (128,), 'mlpclassifier__learning_rate_init': 0.001}",0.9763672037421243,0.006383325265365924,10
+"{'mlpclassifier__alpha': 0.1, 'mlpclassifier__hidden_layer_sizes': (64, 32), 'mlpclassifier__learning_rate_init': 0.005}",0.9762982153425765,0.005935690585425844,11
+"{'mlpclassifier__alpha': 0.1, 'mlpclassifier__hidden_layer_sizes': (32,), 'mlpclassifier__learning_rate_init': 0.001}",0.9749764017533558,0.006701871576664591,12
+"{'mlpclassifier__alpha': 0.0001, 'mlpclassifier__hidden_layer_sizes': (128,), 'mlpclassifier__learning_rate_init': 0.001}",0.9749387193875272,0.009243648004330274,13
+"{'mlpclassifier__alpha': 0.001, 'mlpclassifier__hidden_layer_sizes': (128,), 'mlpclassifier__learning_rate_init': 0.001}",0.9749387193875272,0.009243648004330274,13
+"{'mlpclassifier__alpha': 0.01, 'mlpclassifier__hidden_layer_sizes': (128,), 'mlpclassifier__learning_rate_init': 0.001}",0.9749387193875272,0.009243648004330274,13
+"{'mlpclassifier__alpha': 0.1, 'mlpclassifier__hidden_layer_sizes': (32,), 'mlpclassifier__learning_rate_init': 0.005}",0.9748899292252776,0.00511778901698446,16
+"{'mlpclassifier__alpha': 0.001, 'mlpclassifier__hidden_layer_sizes': (64, 32), 'mlpclassifier__learning_rate_init': 0.005}",0.9742140462585661,0.012005724044890555,17
+"{'mlpclassifier__alpha': 0.0001, 'mlpclassifier__hidden_layer_sizes': (64, 32), 'mlpclassifier__learning_rate_init': 0.005}",0.9742079588974603,0.013133008199381787,18
+"{'mlpclassifier__alpha': 0.01, 'mlpclassifier__hidden_layer_sizes': (32,), 'mlpclassifier__learning_rate_init': 0.001}",0.9736073851705946,0.007665037222541185,19
+"{'mlpclassifier__alpha': 0.001, 'mlpclassifier__hidden_layer_sizes': (32,), 'mlpclassifier__learning_rate_init': 0.001}",0.9736073851705946,0.007665037222541185,19
+"{'mlpclassifier__alpha': 0.0001, 'mlpclassifier__hidden_layer_sizes': (32,), 'mlpclassifier__learning_rate_init': 0.001}",0.9736073851705946,0.007665037222541185,19
+"{'mlpclassifier__alpha': 0.1, 'mlpclassifier__hidden_layer_sizes': (64, 32), 'mlpclassifier__learning_rate_init': 0.001}",0.9735792920580698,0.011750142336237182,22
+"{'mlpclassifier__alpha': 0.01, 'mlpclassifier__hidden_layer_sizes': (64, 32), 'mlpclassifier__learning_rate_init': 0.005}",0.9735676416243427,0.011314299429626945,23
+"{'mlpclassifier__alpha': 0.01, 'mlpclassifier__hidden_layer_sizes': (64, 32), 'mlpclassifier__learning_rate_init': 0.001}",0.9735625917728594,0.007161879004410918,24
+"{'mlpclassifier__alpha': 0.01, 'mlpclassifier__hidden_layer_sizes': (128,), 'mlpclassifier__learning_rate_init': 0.005}",0.9735243019505913,0.007531460956255345,25
+"{'mlpclassifier__alpha': 0.0001, 'mlpclassifier__hidden_layer_sizes': (128,), 'mlpclassifier__learning_rate_init': 0.005}",0.9734867183420336,0.008999971847949826,26
+"{'mlpclassifier__alpha': 0.001, 'mlpclassifier__hidden_layer_sizes': (128,), 'mlpclassifier__learning_rate_init': 0.005}",0.9734867183420336,0.008999971847949826,26
+"{'mlpclassifier__alpha': 0.001, 'mlpclassifier__hidden_layer_sizes': (64, 32), 'mlpclassifier__learning_rate_init': 0.001}",0.9734665934830288,0.010049770140850532,28
+"{'mlpclassifier__alpha': 0.0001, 'mlpclassifier__hidden_layer_sizes': (64, 32), 'mlpclassifier__learning_rate_init': 0.001}",0.9734665934830288,0.010049770140850532,28
+"{'mlpclassifier__alpha': 0.0001, 'mlpclassifier__hidden_layer_sizes': (32,), 'mlpclassifier__learning_rate_init': 0.005}",0.9721195396162914,0.004812496269425769,30
+"{'mlpclassifier__alpha': 0.001, 'mlpclassifier__hidden_layer_sizes': (32,), 'mlpclassifier__learning_rate_init': 0.005}",0.9721195396162914,0.004812496269425769,30
+"{'mlpclassifier__alpha': 0.01, 'mlpclassifier__hidden_layer_sizes': (32,), 'mlpclassifier__learning_rate_init': 0.005}",0.9721195396162914,0.004812496269425769,30

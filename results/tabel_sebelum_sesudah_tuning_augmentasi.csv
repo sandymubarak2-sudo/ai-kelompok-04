@@ -1,0 +1,5 @@
+Konfigurasi,Akurasi CV,±,Macro F1 CV,± F1
+MLP awal (32),0.9736,0.0078,0.9736,0.0077
+MLP awal + augmentasi,0.9652,0.0079,0.9652,0.0079
+MLP tuning (GridSearchCV),0.9805,0.0118,0.9806,0.0116
+MLP tuning + augmentasi,0.9791,0.0106,0.9791,0.0106
