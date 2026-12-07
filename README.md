@@ -10,9 +10,9 @@ model card & kajian risiko (10 Des), 6 skenario uji, laporan akhir.
 - **Papan Trello (Logbook & Kanban):** [AI Kelompok 4 - Klasifikasi Digit](https://trello.com/b/D5HgdEmH/ai-kelompok-4-klasifikasi-digit)
 - **Tim Kelompok 4:**
   - **Sandy Mubarak (25343156)** — Project Manager / Dokumentasi
-  - **Wahyu** — Data Engineer
+  - **Vinto** — Data Engineer
   - **Rifky** — Model Engineer
-  - **Vinto** — App & Integration Engineer
+  - **Wahyu** — App & Integration Engineer
 
 ## Menjalankan
 ```bash
