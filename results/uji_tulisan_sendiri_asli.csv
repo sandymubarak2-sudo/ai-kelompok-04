@@ -1,0 +1,13 @@
+Model,Praproses,Akurasi,Macro F1
+Baseline,praproses asli,0.1,0.0182
+Baseline,praproses v2,0.1,0.0182
+LogReg,praproses asli,0.1,0.0182
+LogReg,praproses v2,0.41,0.4292
+MLP,praproses asli,0.14,0.0774
+MLP,praproses v2,0.35,0.3505
+RandomForest,praproses asli,0.23,0.1575
+RandomForest,praproses v2,0.56,0.5697
+MLP tuning,praproses asli,0.11,0.0354
+MLP tuning,praproses v2,0.32,0.3104
+MLP tuning+aug,praproses asli,0.18,0.1297
+MLP tuning+aug,praproses v2,0.6,0.605
