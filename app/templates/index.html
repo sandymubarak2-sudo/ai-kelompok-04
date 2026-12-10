@@ -115,7 +115,7 @@ td.kosong-tabel{text-align:center;color:var(--redup);padding:22px;white-space:no
 footer{margin-top:22px;color:var(--redup);font-size:.85rem;text-align:center}
 </style>
 </head>
-<body>
+<body data-ambang="{{ ambang|tojson }}" data-maks-mb="{{ maks_mb|tojson }}">
 <div class="bungkus">
   <header>
     <div>
@@ -197,8 +197,9 @@ footer{margin-top:22px;color:var(--redup);font-size:.85rem;text-align:center}
 </div>
 
 <script>
-const AMBANG = {{ ambang|tojson }};
-const MAKS_BYTE = {{ maks_mb }} * 1024 * 1024;
+const AMBANG = JSON.parse(document.body.dataset.ambang || '0.85');
+const MAKS_MB = Number(JSON.parse(document.body.dataset.maksMb || '5'));
+const MAKS_BYTE = MAKS_MB * 1024 * 1024;
 const FORMAT_OK = ['png', 'jpg', 'jpeg'];
 const $ = s => document.querySelector(s);
 const persen = (x, d = 1) => (x * 100).toFixed(d).replace('.', ',') + '%';
@@ -245,7 +246,7 @@ function pilihBerkas(f) {
   const ext = (f.name.split('.').pop() || '').toLowerCase();
   if (!FORMAT_OK.includes(ext)) { hapusBerkas(); tampilGalat(`Format ".${ext}" tidak didukung. Gunakan PNG, JPG, atau JPEG.`, 'format_tidak_didukung'); return; }
   if (f.size === 0) { hapusBerkas(); tampilGalat('Berkas kosong (0 byte). Pilih gambar lain.', 'berkas_kosong'); return; }
-  if (f.size > MAKS_BYTE) { hapusBerkas(); tampilGalat(`Berkas ${(f.size / 1048576).toFixed(1)} MB melebihi batas {{ maks_mb }} MB.`, 'berkas_terlalu_besar'); return; }
+  if (f.size > MAKS_BYTE) { hapusBerkas(); tampilGalat(`Berkas ${(f.size / 1048576).toFixed(1)} MB melebihi batas ${MAKS_MB} MB.`, 'berkas_terlalu_besar'); return; }
   hapusBerkas(); berkasDipilih = f;
   urlPratinjau = URL.createObjectURL(f);
   $('#pratinjau').src = urlPratinjau;
