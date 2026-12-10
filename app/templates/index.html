@@ -1,34 +1,406 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pembaca Digit — Kelompok 4</title>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pembaca Digit Tulisan Tangan — Kelompok 4</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;color:#1d2733}
-h1{font-size:1.4rem} .kartu{border:1px solid #d5dbe3;border-radius:10px;padding:1rem;margin:1rem 0}
-canvas{border:2px solid #333;background:#fff;touch-action:none;cursor:crosshair}
-button{padding:.5rem 1rem;border-radius:8px;border:1px solid #2a6fbb;background:#2a6fbb;color:#fff;cursor:pointer;margin-right:.4rem}
-button.sek{background:#fff;color:#2a6fbb}
-#hasil{font-size:1.1rem;margin-top:.8rem} .ok{color:#1a7f37} .ragu{color:#b45309} .err{color:#c0392b}
-</style></head><body>
-<h1>Pembaca Digit Tulisan Tangan (rekap formulir TU)</h1>
-<p>Ambang keyakinan otomatis: <b>{{ ambang }}</b>. Prediksi di bawah ambang <b>wajib dicek manual</b>.</p>
-<div class="kartu"><h3>1. Unggah gambar</h3>
-<input type="file" id="berkas" accept=".png,.jpg,.jpeg"> <button onclick="kirimBerkas()">Prediksi</button></div>
-<div class="kartu"><h3>2. Atau gambar di kanvas</h3>
-<canvas id="kv" width="224" height="224"></canvas><br>
-<button onclick="kirimKanvas()">Prediksi</button><button class="sek" onclick="bersih()">Bersihkan</button></div>
-<div id="hasil"></div>
+:root{
+  --bg:#f4f6fa; --kartu:#fff; --teks:#1b2430; --redup:#5b6676; --garis:#dde3ec;
+  --utama:#2a6fbb; --utama-tua:#1f5a9a; --utama-muda:#e8f1fb;
+  --ok-bg:#e3f4e8; --ok-tx:#0a5a2a; --ok-br:#8fd1a5;
+  --man-bg:#fff1cf; --man-tx:#7a4300; --man-br:#f0c46a;
+  --err-bg:#fde8e6; --err-tx:#8f1d14; --err-br:#f2a9a3;
+  --bayang:0 1px 2px rgba(20,30,50,.06),0 6px 20px rgba(20,30,50,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#10151c; --kartu:#18202b; --teks:#e8edf4; --redup:#9aa6b6; --garis:#2b3645;
+    --utama:#5aa0ee; --utama-tua:#7db6f5; --utama-muda:#1c2c42;
+    --ok-bg:#12341f; --ok-tx:#8fe0ab; --ok-br:#1f6b3a;
+    --man-bg:#3a2a08; --man-tx:#ffd58a; --man-br:#7a5a14;
+    --err-bg:#3d1613; --err-tx:#ffb3ab; --err-br:#7c2a24;
+    --bayang:none;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--teks);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bungkus{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+h1{font-size:1.5rem;margin:0;line-height:1.25}
+.sub{color:var(--redup);margin:2px 0 0;font-size:.95rem}
+.pil{display:inline-flex;align-items:center;gap:6px;background:var(--utama-muda);color:var(--utama-tua);border-radius:999px;padding:6px 12px;font-size:.88rem;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:18px;box-shadow:var(--bayang)}
+.kartu h2{font-size:1.05rem;margin:0 0 12px}
+.catatan{background:var(--utama-muda);border-radius:12px;padding:10px 12px;font-size:.9rem;color:var(--teks);margin:12px 0 0}
+.catatan ul{margin:6px 0 0;padding-left:20px}
+/* tab */
+.tabs{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:14px}
+.tab{flex:1;border:0;background:transparent;color:var(--redup);padding:9px 10px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--kartu);color:var(--utama-tua);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tab:focus-visible,.btn:focus-visible,.dz:focus-within{outline:3px solid var(--utama);outline-offset:2px}
+[hidden]{display:none!important}
+/* unggah */
+.dz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:2px dashed var(--garis);border-radius:14px;padding:26px 14px;cursor:pointer;color:var(--redup);transition:.15s}
+.dz:hover,.dz.tarik{border-color:var(--utama);background:var(--utama-muda);color:var(--utama-tua)}
+.dz b{color:var(--teks)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pratinjau{display:flex;gap:12px;align-items:center;margin-top:12px}
+.pratinjau img{width:96px;height:96px;object-fit:contain;background:#fff;border:1px solid var(--garis);border-radius:10px}
+.pratinjau .nama{font-weight:600;word-break:break-all}
+.pratinjau .ukuran{color:var(--redup);font-size:.88rem}
+/* kanvas */
+.kv-bungkus{display:flex;justify-content:center}
+canvas#kv{width:100%;max-width:320px;aspect-ratio:1;border:2px solid var(--garis);border-radius:12px;background:#fff;touch-action:none;cursor:crosshair}
+/* tombol */
+.aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:1px solid var(--utama);background:var(--utama);color:#fff;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--utama-tua)}
+.btn.sek{background:transparent;color:var(--utama-tua)}
+.btn.sek:hover:not(:disabled){background:var(--utama-muda)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* hasil */
+.kosong{color:var(--redup);text-align:center;padding:36px 10px}
+.kosong .ikon{font-size:2.2rem;display:block;margin-bottom:6px}
+.memuat{display:flex;align-items:center;gap:12px;justify-content:center;padding:40px 10px;color:var(--redup)}
+.spin{width:22px;height:22px;border:3px solid var(--garis);border-top-color:var(--utama);border-radius:50%;animation:putar .8s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.5s}}
+.kotak-galat{background:var(--err-bg);color:var(--err-tx);border:1px solid var(--err-br);border-radius:12px;padding:14px}
+.kotak-galat b{display:block;margin-bottom:2px}
+.atas{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.angka{width:104px;height:104px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:4.2rem;font-weight:800;border:2px solid var(--garis);background:var(--bg);flex:none}
+.angka.ok{border-color:var(--ok-br);background:var(--ok-bg);color:var(--ok-tx)}
+.angka.manual{border-color:var(--man-br);background:var(--man-bg);color:var(--man-tx)}
+.info{flex:1;min-width:200px}
+.persen{font-size:1.6rem;font-weight:700;line-height:1.1}
+.persen small{font-size:.85rem;font-weight:500;color:var(--redup)}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-weight:700;font-size:.88rem;border:1px solid transparent;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok-tx);border-color:var(--ok-br)}
+.badge.manual{background:var(--man-bg);color:var(--man-tx);border-color:var(--man-br)}
+.meter{position:relative;height:12px;border-radius:999px;background:var(--garis);margin:12px 0 22px}
+.meter>i{display:block;height:100%;border-radius:999px;background:var(--ok-tx)}
+.meter.manual>i{background:var(--man-tx)}
+.meter>em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--teks)}
+.meter>span{position:absolute;top:16px;transform:translateX(-50%);font-size:.75rem;color:var(--redup);white-space:nowrap}
+.penjelasan{margin:6px 0 0;font-size:.95rem}
+.peringatan{background:var(--man-bg);color:var(--man-tx);border:1px solid var(--man-br);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:.92rem}
+.peringatan ul{margin:4px 0 0;padding-left:20px}
+.dua{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;margin-top:18px;align-items:start}
+@media (max-width:520px){.dua{grid-template-columns:1fr}}
+.dua h3{font-size:.9rem;margin:0 0 8px;color:var(--redup);font-weight:600}
+.bar{display:grid;grid-template-columns:16px 1fr 46px;gap:8px;align-items:center;font-size:.85rem;margin:3px 0}
+.bar .trek{height:10px;background:var(--garis);border-radius:999px;overflow:hidden}
+.bar .trek i{display:block;height:100%;background:var(--redup);border-radius:999px;opacity:.55}
+.bar.menang{font-weight:700}
+.bar.menang .trek i{background:var(--utama);opacity:1}
+.bar .nilai{text-align:right;font-variant-numeric:tabular-nums}
+canvas#f8{width:152px;height:152px;image-rendering:pixelated;border:1px solid var(--garis);border-radius:8px;background:#fff}
+.kecil{font-size:.82rem;color:var(--redup);margin:6px 0 0;max-width:152px}
+/* riwayat */
+.riwayat{margin-top:18px}
+.kepala-riwayat{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.kepala-riwayat h2{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--bg);border:1px solid var(--garis);border-radius:10px;padding:6px 12px;font-size:.85rem;color:var(--redup)}
+.chip b{color:var(--teks);font-size:1.05rem;margin-right:4px}
+.tabel-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--garis);white-space:nowrap}
+th{color:var(--redup);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.03em}
+td.digit{font-weight:800;font-size:1.1rem}
+td.kosong-tabel{text-align:center;color:var(--redup);padding:22px;white-space:normal}
+footer{margin-top:22px;color:var(--redup);font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="bungkus">
+  <header>
+    <div>
+      <h1>Pembaca Digit Tulisan Tangan</h1>
+      <p class="sub">Rekap formulir TU · Kelompok 4 · Universitas Negeri Padang</p>
+    </div>
+    <span class="pil" title="Prediksi dengan keyakinan di bawah ambang wajib dicek manual">
+      Ambang keyakinan otomatis: <span id="ambangTeks"></span>
+    </span>
+  </header>
+  <noscript><div class="kotak-galat">Aplikasi ini memerlukan JavaScript. Aktifkan JavaScript di peramban Anda.</div></noscript>
+
+  <main class="grid">
+    <!-- ================= INPUT ================= -->
+    <section class="kartu" aria-labelledby="judulInput">
+      <h2 id="judulInput">1. Masukkan digit</h2>
+      <div class="tabs" role="tablist" aria-label="Cara memasukkan digit">
+        <button class="tab" role="tab" id="tabUnggah" aria-selected="true" aria-controls="panelUnggah">Unggah gambar</button>
+        <button class="tab" role="tab" id="tabKanvas" aria-selected="false" aria-controls="panelKanvas">Gambar di kanvas</button>
+      </div>
+
+      <div id="panelUnggah" role="tabpanel" aria-labelledby="tabUnggah">
+        <label class="dz" id="dz" for="berkas">
+          <span style="font-size:1.8rem" aria-hidden="true">🖼️</span>
+          <span><b>Pilih berkas</b> atau seret gambar ke sini</span>
+          <span style="font-size:.85rem">PNG / JPG / JPEG · maks {{ maks_mb }} MB</span>
+          <input class="sr" type="file" id="berkas" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+        </label>
+        <div class="pratinjau" id="blokPratinjau" hidden>
+          <img id="pratinjau" alt="Pratinjau gambar yang akan diprediksi">
+          <div><div class="nama" id="namaBerkas"></div><div class="ukuran" id="ukuranBerkas"></div></div>
+        </div>
+        <div class="aksi">
+          <button class="btn" id="btnUnggah" disabled>Prediksi</button>
+          <button class="btn sek" id="btnHapusBerkas" disabled>Hapus pilihan</button>
+        </div>
+      </div>
+
+      <div id="panelKanvas" role="tabpanel" aria-labelledby="tabKanvas" hidden>
+        <div class="kv-bungkus"><canvas id="kv" width="280" height="280" aria-label="Kanvas untuk menulis satu digit"></canvas></div>
+        <div class="aksi">
+          <button class="btn" id="btnKanvas">Prediksi</button>
+          <button class="btn sek" id="btnBersih">Bersihkan</button>
+        </div>
+      </div>
+
+      <div class="catatan">
+        <b>Agar hasil akurat</b>, masukan idealnya:
+        <ul>
+          <li><b>satu digit tunggal</b> yang jelas (0–9), bukan satu baris atau satu halaman;</li>
+          <li>tinta gelap di kertas terang, tanpa garis buku, bayangan, atau nama/tanda tangan;</li>
+          <li>di-<i>crop</i> dekat ke digitnya.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= HASIL ================= -->
+    <section class="kartu" aria-labelledby="judulHasil">
+      <h2 id="judulHasil">2. Hasil prediksi</h2>
+      <div id="hasil" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- ================= RIWAYAT ================= -->
+  <section class="kartu riwayat" aria-labelledby="judulRiwayat">
+    <div class="kepala-riwayat">
+      <h2 id="judulRiwayat">Riwayat prediksi terbaru</h2>
+      <div class="chips" id="chips"></div>
+      <button class="btn sek" id="btnMuatUlang" type="button">Muat ulang</button>
+    </div>
+    <div class="tabel-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Waktu</th><th>Digit</th><th>Keyakinan</th><th>Status</th><th>Sumber</th><th>Catatan</th></tr></thead>
+        <tbody id="isiRiwayat"><tr><td class="kosong-tabel" colspan="7">Memuat riwayat…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <footer>Riwayat hanya menyimpan waktu, digit prediksi, keyakinan, status, dan sumber — gambar tidak disimpan.</footer>
+</div>
+
 <script>
-const kv=document.getElementById('kv'),cx=kv.getContext('2d');let gambar=false;
-function bersih(){cx.fillStyle='#fff';cx.fillRect(0,0,224,224)}bersih();
-cx.lineWidth=14;cx.lineCap='round';cx.strokeStyle='#000';
-function pos(e){const r=kv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-kv.onpointerdown=e=>{gambar=true;cx.beginPath();cx.moveTo(...pos(e))};
-kv.onpointermove=e=>{if(gambar){cx.lineTo(...pos(e));cx.stroke()}};
-window.onpointerup=()=>gambar=false;
-async function kirim(blob,nama){const fd=new FormData();fd.append('file',blob,nama);
- const r=await fetch('/predict',{method:'POST',body:fd});const j=await r.json();const h=document.getElementById('hasil');
- if(!r.ok){h.innerHTML='<span class="err">Error: '+j.error+'</span>';return}
- const k=j.status==='otomatis'?'ok':'ragu';
- h.innerHTML='Digit: <b>'+j.digit+'</b> · keyakinan '+(j.keyakinan*100).toFixed(1)+'% · <b class="'+k+'">'+j.status+'</b>'}
-function kirimBerkas(){const f=document.getElementById('berkas').files[0];if(!f){alert('Pilih berkas dulu');return}kirim(f,f.name)}
-function kirimKanvas(){kv.toBlob(b=>kirim(b,'kanvas.png'),'image/png')}
-</script></body></html>
+const AMBANG = {{ ambang|tojson }};
+const MAKS_BYTE = {{ maks_mb }} * 1024 * 1024;
+const FORMAT_OK = ['png', 'jpg', 'jpeg'];
+const $ = s => document.querySelector(s);
+const persen = (x, d = 1) => (x * 100).toFixed(d).replace('.', ',') + '%';
+
+function h(tag, props = {}, ...anak) {                 // pembuat elemen yang aman (memakai textContent)
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v);
+  }
+  for (const a of anak) if (a != null) e.append(a.nodeType ? a : document.createTextNode(a));
+  return e;
+}
+const badge = status => status === 'otomatis'
+  ? h('span', {class: 'badge ok', text: '✓ Otomatis'})
+  : h('span', {class: 'badge manual', text: '⚠ Perlu Dicek Manual'});
+
+$('#ambangTeks').textContent = persen(AMBANG, 0);
+
+/* ------------------------------ tab ------------------------------ */
+function pilihTab(unggah) {
+  $('#tabUnggah').setAttribute('aria-selected', unggah);
+  $('#tabKanvas').setAttribute('aria-selected', !unggah);
+  $('#panelUnggah').hidden = !unggah;
+  $('#panelKanvas').hidden = unggah;
+}
+$('#tabUnggah').onclick = () => pilihTab(true);
+$('#tabKanvas').onclick = () => pilihTab(false);
+
+/* ------------------------------ unggah ------------------------------ */
+let berkasDipilih = null, urlPratinjau = null, sedangKirim = false;
+
+function aturTombol() {
+  $('#btnUnggah').disabled = !berkasDipilih || sedangKirim;
+  $('#btnHapusBerkas').disabled = !berkasDipilih || sedangKirim;
+  $('#btnKanvas').disabled = sedangKirim;
+}
+function hapusBerkas() {
+  berkasDipilih = null; $('#berkas').value = '';
+  if (urlPratinjau) URL.revokeObjectURL(urlPratinjau); urlPratinjau = null;
+  $('#blokPratinjau').hidden = true; aturTombol();
+}
+function pilihBerkas(f) {
+  if (!f) return;
+  const ext = (f.name.split('.').pop() || '').toLowerCase();
+  if (!FORMAT_OK.includes(ext)) { hapusBerkas(); tampilGalat(`Format ".${ext}" tidak didukung. Gunakan PNG, JPG, atau JPEG.`, 'format_tidak_didukung'); return; }
+  if (f.size === 0) { hapusBerkas(); tampilGalat('Berkas kosong (0 byte). Pilih gambar lain.', 'berkas_kosong'); return; }
+  if (f.size > MAKS_BYTE) { hapusBerkas(); tampilGalat(`Berkas ${(f.size / 1048576).toFixed(1)} MB melebihi batas {{ maks_mb }} MB.`, 'berkas_terlalu_besar'); return; }
+  hapusBerkas(); berkasDipilih = f;
+  urlPratinjau = URL.createObjectURL(f);
+  $('#pratinjau').src = urlPratinjau;
+  $('#namaBerkas').textContent = f.name;
+  $('#ukuranBerkas').textContent = (f.size / 1024).toFixed(0) + ' KB';
+  $('#blokPratinjau').hidden = false; aturTombol(); tampilKosong();
+}
+$('#berkas').onchange = e => pilihBerkas(e.target.files[0]);
+$('#btnHapusBerkas').onclick = () => { hapusBerkas(); tampilKosong(); };
+$('#btnUnggah').onclick = () => { if (berkasDipilih) kirim(berkasDipilih, berkasDipilih.name, 'unggah'); };
+const dz = $('#dz');
+['dragenter', 'dragover'].forEach(n => dz.addEventListener(n, e => { e.preventDefault(); dz.classList.add('tarik'); }));
+['dragleave', 'drop'].forEach(n => dz.addEventListener(n, e => { e.preventDefault(); dz.classList.remove('tarik'); }));
+dz.addEventListener('drop', e => pilihBerkas(e.dataTransfer.files[0]));
+
+/* ------------------------------ kanvas ------------------------------ */
+const kv = $('#kv'), cx = kv.getContext('2d');
+let menggambar = false, adaGoresan = false;
+cx.lineWidth = 18; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#000';
+function bersihkan() { cx.fillStyle = '#fff'; cx.fillRect(0, 0, kv.width, kv.height); adaGoresan = false; }
+bersihkan();
+function posisi(e) {
+  const r = kv.getBoundingClientRect(), s = kv.width / r.width;
+  return [(e.clientX - r.left) * s, (e.clientY - r.top) * s];
+}
+kv.addEventListener('pointerdown', e => {
+  e.preventDefault(); kv.setPointerCapture(e.pointerId); menggambar = true; adaGoresan = true;
+  const [x, y] = posisi(e); cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + 0.01, y); cx.stroke();
+});
+kv.addEventListener('pointermove', e => {
+  if (!menggambar) return;
+  const [x, y] = posisi(e); cx.lineTo(x, y); cx.stroke(); cx.beginPath(); cx.moveTo(x, y);
+});
+['pointerup', 'pointercancel'].forEach(n => kv.addEventListener(n, () => { menggambar = false; }));
+$('#btnBersih').onclick = () => { bersihkan(); tampilKosong(); };
+$('#btnKanvas').onclick = () => {
+  if (!adaGoresan) { tampilGalat('Kanvas masih kosong. Tulis satu digit dulu dengan mouse atau jari, lalu tekan Prediksi.', 'gambar_kosong'); return; }
+  kv.toBlob(b => kirim(b, 'kanvas.png', 'kanvas'), 'image/png');
+};
+
+/* ------------------------------ tampilan hasil ------------------------------ */
+const hasil = $('#hasil');
+function tampilKosong() {
+  hasil.replaceChildren(h('div', {class: 'kosong'}, h('span', {class: 'ikon', 'aria-hidden': 'true', text: '🔢'}),
+    'Belum ada prediksi. Unggah gambar atau tulis satu digit di kanvas, lalu tekan ', h('b', {text: 'Prediksi'}), '.'));
+}
+function tampilMemuat() {
+  hasil.replaceChildren(h('div', {class: 'memuat'}, h('span', {class: 'spin'}), 'Memproses gambar…'));
+}
+const TIPS = {
+  gambar_kosong: 'Tips: tulis digit lebih tebal/gelap di atas latar terang, dan pastikan digit memenuhi sebagian besar gambar.',
+  format_tidak_didukung: 'Tips: simpan ulang gambar sebagai PNG atau JPG, lalu unggah lagi.',
+  bukan_gambar: 'Tips: pastikan berkas benar-benar gambar PNG/JPG dan tidak rusak.',
+  berkas_terlalu_besar: 'Tips: crop gambar sampai di sekitar digitnya saja; ukurannya akan jauh lebih kecil.',
+  koneksi: 'Tips: periksa bahwa perintah "python app/app.py" masih berjalan di terminal.'
+};
+function tampilGalat(pesan, kode) {
+  const kotak = h('div', {class: 'kotak-galat', role: 'alert'}, h('b', {text: 'Tidak bisa membaca gambar'}), pesan);
+  if (TIPS[kode]) kotak.append(h('div', {style: 'margin-top:6px;font-size:.9rem', text: TIPS[kode]}));
+  hasil.replaceChildren(kotak);
+}
+function tampilHasil(j) {
+  const manual = j.status !== 'otomatis';
+  const kls = manual ? 'manual' : 'ok';
+  const teksStatus = manual
+    ? `Keyakinan ${persen(j.keyakinan)} di bawah ambang ${persen(j.ambang, 0)}. Hasil ini wajib dicek manual oleh petugas.`
+    : `Keyakinan ${persen(j.keyakinan)} mencapai ambang ${persen(j.ambang, 0)}. Hasil diproses otomatis dan tetap diaudit sampel.`;
+
+  const meter = h('div', {class: 'meter ' + kls, role: 'img', 'aria-label': `Keyakinan ${persen(j.keyakinan)}, ambang ${persen(j.ambang, 0)}`},
+    h('i', {style: `width:${Math.min(100, j.keyakinan * 100)}%`}),
+    h('em', {style: `left:${j.ambang * 100}%`}),
+    h('span', {style: `left:${Math.min(92, Math.max(8, j.ambang * 100))}%`, text: 'ambang ' + persen(j.ambang, 0)}));
+
+  const atas = h('div', {class: 'atas'},
+    h('div', {class: 'angka ' + kls, 'aria-label': 'Digit prediksi ' + j.digit, text: String(j.digit)}),
+    h('div', {class: 'info'},
+      h('div', {class: 'persen'}, persen(j.keyakinan), h('small', {text: '  keyakinan'})),
+      h('div', {style: 'margin-top:6px'}, badge(j.status)),
+      h('p', {class: 'penjelasan', text: teksStatus})));
+
+  const bars = h('div');
+  bars.append(h('h3', {text: 'Distribusi probabilitas'}));
+  for (let k = 0; k <= 9; k++) {
+    const p = j.probabilitas[String(k)] || 0;
+    bars.append(h('div', {class: 'bar' + (k === j.digit ? ' menang' : '')},
+      h('span', {text: String(k)}),
+      h('div', {class: 'trek'}, h('i', {style: `width:${p * 100}%`})),
+      h('span', {class: 'nilai', text: persen(p)})));
+  }
+  const kedua = j.kandidat_kedua
+    ? h('p', {class: 'kecil', style: 'max-width:none;margin-top:8px', text: `Kandidat kedua: ${j.kandidat_kedua.digit} (${persen(j.kandidat_kedua.keyakinan)}).`}) : null;
+
+  const f8 = h('canvas', {id: 'f8', width: '8', height: '8', 'aria-label': 'Gambar 8 kali 8 piksel yang dilihat model'});
+  const g = f8.getContext('2d');
+  j.fitur_8x8.forEach((baris, y) => baris.forEach((v, x) => {
+    const abu = Math.round(255 - Math.min(16, Math.max(0, v)) / 16 * 255);
+    g.fillStyle = `rgb(${abu},${abu},${abu})`; g.fillRect(x, y, 1, 1);
+  }));
+  const kananKolom = h('div', {}, h('h3', {text: 'Yang dilihat model (8×8)'}), f8,
+    h('p', {class: 'kecil', text: 'Resolusi rendah ini bisa membuat digit mirip tertukar, mis. 6 ↔ 5.'}));
+
+  const isi = [atas, meter];
+  if (j.peringatan && j.peringatan.length) {
+    isi.push(h('div', {class: 'peringatan', role: 'note'}, h('b', {text: 'Perhatian pada gambar ini:'}),
+      h('ul', {}, ...j.peringatan.map(t => h('li', {text: t})))));
+  }
+  if (j.log_tersimpan === false) isi.push(h('p', {class: 'kecil', style: 'max-width:none', text: 'Catatan: riwayat gagal disimpan ke database, tetapi prediksi di atas valid.'}));
+  isi.push(h('div', {class: 'dua'}, h('div', {}, bars, kedua), kananKolom));
+  hasil.replaceChildren(...isi);
+}
+
+/* ------------------------------ kirim ke server ------------------------------ */
+async function kirim(blob, nama, sumber) {
+  if (sedangKirim) return;
+  sedangKirim = true; aturTombol(); tampilMemuat();
+  const fd = new FormData(); fd.append('file', blob, nama); fd.append('sumber', sumber);
+  try {
+    let r;
+    try { r = await fetch('/predict', {method: 'POST', body: fd}); }
+    catch (_) { tampilGalat('Tidak dapat menghubungi server.', 'koneksi'); return; }
+    let j;
+    try { j = await r.json(); } catch (_) { j = {error: `Server membalas dengan format tak terduga (HTTP ${r.status}).`}; }
+    if (!r.ok) tampilGalat(j.error || `Terjadi kesalahan (HTTP ${r.status}).`, j.kode); else tampilHasil(j);
+    muatRiwayat();
+  } finally { sedangKirim = false; aturTombol(); }
+}
+
+/* ------------------------------ riwayat ------------------------------ */
+function fmtWaktu(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? iso : d.toLocaleString('id-ID', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'});
+}
+async function muatRiwayat() {
+  const tbody = $('#isiRiwayat');
+  try {
+    const [rl, rs] = await Promise.all([fetch('/log?limit=10'), fetch('/statistik')]);
+    if (!rl.ok || !rs.ok) throw new Error('http');
+    const baris = await rl.json(), st = await rs.json();
+    $('#chips').replaceChildren(
+      h('span', {class: 'chip'}, h('b', {text: String(st.total)}), 'total'),
+      h('span', {class: 'chip'}, h('b', {text: String(st.otomatis)}), 'otomatis'),
+      h('span', {class: 'chip'}, h('b', {text: String(st.perlu_manual)}), 'perlu dicek manual'));
+    if (!baris.length) { tbody.replaceChildren(h('tr', {}, h('td', {class: 'kosong-tabel', colspan: '7', text: 'Belum ada riwayat. Lakukan prediksi pertama Anda.'}))); return; }
+    tbody.replaceChildren(...baris.map(r => h('tr', {},
+      h('td', {text: String(r.id)}), h('td', {text: fmtWaktu(r.waktu)}),
+      h('td', {class: 'digit', text: String(r.prediksi)}), h('td', {text: persen(r.keyakinan)}),
+      h('td', {}, badge(r.status)), h('td', {text: r.sumber || '—'}),
+      h('td', {title: r.peringatan || '', text: r.peringatan ? '⚠ lihat peringatan' : '—'}))));
+  } catch (_) {
+    tbody.replaceChildren(h('tr', {}, h('td', {class: 'kosong-tabel', colspan: '7', text: 'Riwayat tidak dapat dimuat. Periksa apakah server Flask masih berjalan.'})));
+  }
+}
+$('#btnMuatUlang').onclick = muatRiwayat;
+
+tampilKosong(); aturTombol(); muatRiwayat();
+</script>
+</body>
+</html>

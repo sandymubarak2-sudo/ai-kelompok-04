@@ -14,6 +14,15 @@ from sklearn.metrics import (ConfusionMatrixDisplay, f1_score, accuracy_score,
 import joblib
 from utils import muat_data, buat_model, buat_cv, pasangan_tertukar, HASIL, MODEL_DIR
 
+
+def format_tabel_md(df: pd.DataFrame) -> str:
+    """Render DataFrame ke tabel Markdown jika tabulate tersedia; fallback ke format teks."""
+    try:
+        return df.to_markdown(index=False)
+    except ImportError:
+        return df.to_string(index=False)
+
+
 X_train, X_test, y_train, y_test = muat_data()
 print("Jumlah latih/uji:", len(X_train), "/", len(X_test),
       "| per kelas (latih):", np.bincount(y_train))
@@ -33,7 +42,7 @@ for nama, m in models.items():
 tabel = pd.DataFrame(baris).round(4)
 tabel.to_csv(os.path.join(HASIL, "tabel_cv_empat_model.csv"), index=False)
 with open(os.path.join(HASIL, "tabel_cv_empat_model.md"), "w", encoding="utf-8") as f:
-    f.write(tabel.to_markdown(index=False) if hasattr(tabel, "to_markdown") else tabel.to_string(index=False))
+    f.write(format_tabel_md(tabel))
 
 # ---- MLP: latih pada seluruh data latih, evaluasi pada data uji (UJI PERTAMA / referensi) ----
 mlp = models["MLP"].fit(X_train, y_train)
