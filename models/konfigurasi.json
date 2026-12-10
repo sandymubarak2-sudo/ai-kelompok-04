@@ -1,6 +1,14 @@
 {
   "ambang": 0.85,
   "target_akurasi_otomatis": 0.995,
+  "model": "MLP tuning (GridSearchCV)",
+  "parameter": {
+    "alpha": "0.001",
+    "hidden_layer_sizes": "(64,)",
+    "learning_rate_init": "0.001"
+  },
+  "augmentasi": false,
+  "dasar_pemilihan": "5-fold CV pada data latih load_digits; digit tulisan sendiri tidak dipakai memilih",
   "coverage_validasi": 0.9359777313848295,
   "akurasi_otomatis_validasi": 0.9962825278810409,
   "praproses": "v2"

@@ -45,3 +45,10 @@ def pasangan_tertukar(y_true, y_pred, top=5):
     from collections import Counter
     c = Counter((int(a), int(b)) for a, b in zip(y_true, y_pred) if a != b)
     return c.most_common(top)
+
+
+def buat_mlp(**kw):
+    """MLP dalam Pipeline (scaling di dalam Pipeline). Dipakai bersama oleh skrip yang butuh MLP hasil tuning."""
+    p = dict(hidden_layer_sizes=(32,), max_iter=2000, random_state=SEED)
+    p.update(kw)
+    return make_pipeline(StandardScaler(), MLPClassifier(**p))
