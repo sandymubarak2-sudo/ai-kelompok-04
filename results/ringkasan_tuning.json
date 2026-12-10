@@ -4,5 +4,7 @@
     "alpha": "0.001",
     "hidden_layer_sizes": "(64,)",
     "learning_rate_init": "0.001"
-  }
+  },
+  "test_accuracy": 0.9805555555555555,
+  "test_macro_f1": 0.980266273980169
 }
