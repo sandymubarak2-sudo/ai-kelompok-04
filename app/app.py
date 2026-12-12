@@ -2,7 +2,7 @@
 
 Alur satu permintaan  POST /predict :
     unggahan -> validasi (kosong? format? gambar valid? ukuran?) -> ratakan transparansi + putar EXIF
-             -> praproses array_ke_fitur_v2 (8x8, skala 0-16) -> model_final.joblib (predict_proba)
+             -> praproses array_ke_fitur_v3 (8x8, skala 0-16) -> model_final.joblib (predict_proba)
              -> status: keyakinan >= ambang (default 0.85) = "otomatis", selain itu "perlu dicek manual"
              -> catat ke SQLite (waktu, prediksi, keyakinan, status, sumber, peringatan) -> JSON
 
@@ -28,7 +28,7 @@ from scipy import ndimage as ndi
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from praproses_k4 import GambarKosongError, _otsu, array_ke_fitur_v2  # noqa: E402
+from praproses_k4 import GambarKosongError, _otsu, array_ke_fitur_v3 as praproses  # noqa: E402
 
 FORMAT_OK = {"png", "jpg", "jpeg"}          # ekstensi yang diterima
 FORMAT_ISI_OK = {"PNG", "JPEG"}             # isi berkas sebenarnya (bukan sekadar nama)
@@ -225,7 +225,7 @@ def buat_app(db_path=None):
 
         try:
             img = buka_gambar(f.read())
-            fitur = array_ke_fitur_v2(img)
+            fitur = praproses(img)
         except GambarTidakValid as e:
             return galat(e.kode, e.pesan, e.http)
         except GambarKosongError:

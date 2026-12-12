@@ -1,0 +1,5 @@
+{
+  "konfigurasi_terpilih": "MLP tuning (GridSearchCV)",
+  "test_accuracy": 0.9805555555555555,
+  "test_macro_f1": 0.980266273980169
+}

@@ -20,7 +20,7 @@ from augmentasi import augmentasi
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.neural_network import MLPClassifier
-from praproses_k4 import gambar_ke_fitur, gambar_ke_fitur_v2, GambarKosongError
+from praproses_k4 import gambar_ke_fitur, gambar_ke_fitur_v2, gambar_ke_fitur_v3, GambarKosongError
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--folder", default=os.path.join(ROOT, "data_tulisan_tangan"))
@@ -35,20 +35,24 @@ meta = pd.read_csv(meta_path)
 tag = "demo" if "demo" in a.folder else "asli"
 
 # ---- muat & praproses ----
-def muat(fungsi):
-    X, ok = [], []
-    for _, r in meta.iterrows():
+FUNGSI = {"praproses asli": gambar_ke_fitur, "praproses v2": gambar_ke_fitur_v2, "praproses v3": gambar_ke_fitur_v3}
+if meta.empty:
+    sys.exit(f"[!] {meta_path} kosong. Jalankan dulu: python src/siapkan_metadata.py")
+meta["digit_sebenarnya"] = pd.to_numeric(meta["digit_sebenarnya"], errors="coerce")
+meta = meta.dropna(subset=["digit_sebenarnya", "nama_file"]).astype({"digit_sebenarnya": int}).reset_index(drop=True)
+FITUR, ok = {}, np.ones(len(meta), dtype=bool)
+for nama_ver, fungsi in FUNGSI.items():
+    FITUR[nama_ver] = [None] * len(meta)
+    for i, r in meta.iterrows():
         p = os.path.join(a.folder, "foto", str(r.digit_sebenarnya), r.nama_file)
         try:
-            X.append(fungsi(p)[0]); ok.append(True)
-        except (GambarKosongError, FileNotFoundError, ValueError) as e:
-            print("  lewati", r.nama_file, "->", e); ok.append(False)
-    return np.array(X), np.array(ok)
-
-X1, ok1 = muat(gambar_ke_fitur)
-X2, ok2 = muat(gambar_ke_fitur_v2)
-ok = ok1 & ok2
-meta = meta[ok].reset_index(drop=True); X1, X2 = X1[ok[ok1]], X2[ok[ok2]]
+            FITUR[nama_ver][i] = fungsi(p)[0]
+        except (GambarKosongError, FileNotFoundError, ValueError, OSError) as e:
+            print(f"  lewati {r.nama_file} ({nama_ver}) -> {e}"); ok[i] = False
+if not ok.any():
+    sys.exit("[!] Tidak ada gambar yang bisa dipraproses. Periksa isi data_tulisan_tangan/foto/<0-9>/.")
+meta = meta[ok].reset_index(drop=True)
+X1, X2, X3 = (np.array([f for f, k in zip(FITUR[v], ok) if k]) for v in FUNGSI)
 y = meta.digit_sebenarnya.values
 print(f"[{tag}] {len(meta)} gambar | {meta.kode_penulis.nunique()} penulis | per digit: {np.bincount(y, minlength=10)}")
 if tag == "asli":
@@ -65,7 +69,7 @@ Xa, ya = augmentasi(X_train, y_train)
 daftar = list(buat_model().items()) + [("MLP tuning", _mlp_tuning()), ("MLP tuning+aug", _mlp_tuning())]
 for nama, m in daftar:
     m.fit(*((Xa, ya) if nama.endswith("+aug") else (X_train, y_train)))
-    for ver, X in (("praproses asli", X1), ("praproses v2", X2)):
+    for ver, X in (("praproses asli", X1), ("praproses v2", X2), ("praproses v3", X3)):
         p = m.predict(X)
         hasil.append({"Model": nama, "Praproses": ver,
                       "Akurasi": accuracy_score(y, p),
@@ -77,7 +81,7 @@ print("\n", tabel.to_string(index=False))
 tabel.to_csv(os.path.join(HASIL, f"uji_tulisan_sendiri_{tag}.csv"), index=False)
 
 # ---- analisis MLP: per penulis, per digit, keyakinan, pasangan tertukar ----
-for ver in ("praproses asli", "praproses v2"):
+for ver in ("praproses asli", "praproses v2", "praproses v3"):
     proba, p = proba_mlp[ver]
     conf = proba.max(1); benar = p == y
     print(f"\n=== MLP / {ver} ===")
@@ -89,10 +93,10 @@ for ver in ("praproses asli", "praproses v2"):
     print("Akurasi per penulis:\n", pd.Series(benar).groupby(meta.kode_penulis).mean().round(2).to_string())
     print("Pasangan tertukar:", pasangan_tertukar(y, p))
 
-proba, p = proba_mlp["praproses v2"]
+proba, p = proba_mlp["praproses v3"]
 fig, ax = plt.subplots(1, 2, figsize=(12, 5))
 ConfusionMatrixDisplay.from_predictions(y, p, labels=range(10), ax=ax[0], colorbar=False)
-ax[0].set_title(f"MLP pada tulisan sendiri ({tag}, praproses v2)")
+ax[0].set_title(f"MLP pada tulisan sendiri ({tag}, praproses v3)")
 ac = pd.Series(p == y).groupby(meta.kode_penulis).mean()
 ac.plot.bar(ax=ax[1], color="#2a6fbb"); ax[1].set_ylim(0, 1); ax[1].set_ylabel("Akurasi")
 ax[1].set_title("Akurasi per penulis (keadilan antar-penulis)")
@@ -100,12 +104,12 @@ plt.tight_layout(); plt.savefig(os.path.join(HASIL, f"uji_tulisan_sendiri_{tag}.
 
 # ---- panel pemeriksaan visual hasil 8x8 (kerja Sabtu 5 Des) ----
 n = min(20, len(meta)); idx = np.linspace(0, len(meta) - 1, n).astype(int)
-fig, axs = plt.subplots(2, n, figsize=(n * 0.9, 2.4))
+fig, axs = plt.subplots(3, n, figsize=(n * 0.9, 3.4), squeeze=False)
 for j, i in enumerate(idx):
-    for r, (X, jud) in enumerate(((X1, "asli"), (X2, "v2"))):
+    for r, (X, jud) in enumerate(((X1, "asli"), (X2, "v2"), (X3, "v3"))):
         axs[r, j].imshow(X[i].reshape(8, 8), cmap="gray_r", vmin=0, vmax=16)
         axs[r, j].axis("off")
     axs[0, j].set_title(f"{y[i]}", fontsize=8)
-axs[0, 0].text(-1.5, 4, "asli", ha="right", fontsize=8); axs[1, 0].text(-1.5, 4, "v2", ha="right", fontsize=8)
+axs[0, 0].text(-1.5, 4, "asli", ha="right", fontsize=8); axs[1, 0].text(-1.5, 4, "v2", ha="right", fontsize=8); axs[2, 0].text(-1.5, 4, "v3", ha="right", fontsize=8)
 plt.savefig(os.path.join(HASIL, f"periksa_visual_8x8_{tag}.png"), dpi=130, bbox_inches="tight")
 print("\nTersimpan di results/")

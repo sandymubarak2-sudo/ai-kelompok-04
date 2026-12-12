@@ -93,7 +93,7 @@ cfg = {"ambang": float(pilih.ambang), "target_akurasi_otomatis": a.target,
        "augmentasi": PAKAI_AUGMENTASI,
        "dasar_pemilihan": "5-fold CV pada data latih load_digits; digit tulisan sendiri tidak dipakai memilih",
        "coverage_validasi": float(pilih.coverage), "akurasi_otomatis_validasi": float(pilih.akurasi_otomatis),
-       "praproses": "v2"}
+       "praproses": "v3"}
 json.dump(cfg, open(os.path.join(MODEL_DIR, "konfigurasi.json"), "w"), indent=2)
 json.dump(cfg, open(os.path.join(HASIL, "ambang_terpilih.json"), "w"), indent=2)
 print("Tersimpan: models/model_final.joblib, models/konfigurasi.json")

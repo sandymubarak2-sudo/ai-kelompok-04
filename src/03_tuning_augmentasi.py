@@ -78,5 +78,14 @@ if a.final:
     ringkas.update(test_accuracy=float(accuracy_score(y_test, p)),
                    test_macro_f1=float(f1_score(y_test, p, average="macro")))
     print("\n[FINAL] data uji:", ringkas)
-json.dump(ringkas, open(os.path.join(HASIL, "ringkasan_tuning.json"), "w"), indent=2, ensure_ascii=False)
+_path_ringkasan = os.path.join(HASIL, "ringkasan_tuning.json")
+if not a.final and os.path.exists(_path_ringkasan):          # jangan hapus hasil evaluasi akhir yang sudah tercatat
+    _lama = json.load(open(_path_ringkasan, encoding="utf-8"))
+    for _k in ("test_accuracy", "test_macro_f1"):
+        if _k in _lama:
+            ringkas[_k] = _lama[_k]
+json.dump(ringkas, open(_path_ringkasan, "w"), indent=2, ensure_ascii=False)
+if a.final:                                                  # salinan terpisah agar tidak tertimpa
+    json.dump({k: ringkas[k] for k in ("konfigurasi_terpilih", "test_accuracy", "test_macro_f1")},
+              open(os.path.join(HASIL, "evaluasi_akhir_load_digits.json"), "w"), indent=2, ensure_ascii=False)
 print("Model terpilih:", pilih)
